@@ -1,0 +1,167 @@
+================================================================================
+STUDIOSPACE PROJECT - LEARNING LOG (mylearn.txt)
+================================================================================
+This file tracks everything added to the project: WHAT was added, WHERE it lives,
+WHY it was added, and official documentation links so you can learn & explore.
+
+--------------------------------------------------------------------------------
+1. PACKAGES & UI LIBRARIES INSTALLED (package.json)
+--------------------------------------------------------------------------------
+1) Motion ("motion")
+   - Where: Installed in package.json, imported as `from "motion/react"`
+   - Why: Powers smooth spring animations, scroll-linked navbar shrinking
+     (useScroll + useTransform), gliding active-link indicator (layoutId),
+     card hover lifts, and form transitions (AnimatePresence).
+   - Official Docs: https://motion.dev/docs/react-quick-start
+
+2) Swiper.js ("swiper")
+   - Where: Installed in package.json, used in HeroSlider.jsx & FeaturedStudios.jsx
+   - Why: Industry-standard touch/mouse/keyboard slider for the Hero Banner
+     (fade transitions + autoplay) and the Featured Studios card carousel.
+   - Official Docs: https://swiperjs.com/react
+
+3) MongoDB Node.js Driver ("mongodb")
+   - Where: Installed in package.json, used in src/lib/mongodb.js & studios.js
+   - Why: Connects Next.js Server Components directly to MongoDB and lets us
+     query collections with `.find().sort().limit(6).toArray()`.
+   - Official Docs: https://www.mongodb.com/docs/drivers/node/current/
+
+4) shadcn/ui Primitives (Base UI / "base-nova" style)
+   - Where: src/components/ui/ (button.jsx, dropdown-menu.jsx, avatar.jsx,
+     sheet.jsx, input.jsx, separator.jsx, badge.jsx, card.jsx)
+   - Why: Ready-made, accessible UI building blocks styled with Tailwind CSS.
+     Note: Because this project uses `base-nova` (@base-ui/react), links inside
+     buttons/menus use `render={<Link href="..." />}` instead of `asChild`.
+   - Official Docs:
+     * shadcn/ui: https://ui.shadcn.com/docs/components
+     * Base UI (render prop): https://base-ui.com/react/handbook/composition
+
+--------------------------------------------------------------------------------
+2. GLOBAL LAYOUT & NAVIGATION (src/components/layout/)
+--------------------------------------------------------------------------------
+1) src/components/layout/BrandLogo.jsx
+   - What: Custom StudioSpace camera-aperture SVG logo + wordmark.
+   - Why: Reusable brand mark used in both Navbar and Footer. Uses Motion
+     variants so hovering rotates the inner aperture blades 45deg with a warm
+     amber spotlight glow.
+
+2) src/components/layout/ThemeToggle.jsx
+   - What: Sun/Moon button that switches Dark and Light mode.
+   - Why: Toggles the `.dark` class on `<html>` (which activates `.dark` CSS
+     variables in src/app/globals.css) and saves your choice in `localStorage`.
+     Waits for `mounted` in `useEffect` so server and browser HTML match.
+   - Docs (Tailwind Dark Mode): https://tailwindcss.com/docs/dark-mode
+
+3) src/components/layout/Navbar.jsx
+   - What: Sticky top navigation bar with desktop links, auth states, and mobile drawer.
+   - Why:
+     * `useScroll` + `useTransform` smoothly shrinks height (80px -> 64px) and
+       adds frosted glass (`backdrop-blur-md`) when scrolling past 24px.
+     * `usePathname()` + `layoutId="navbar-active-indicator"` makes the active
+       link pill glide between routes.
+     * Supports Logged Out (Login/Register) and Logged In (Avatar + DropdownMenu
+       supporting both click and a 150ms hover-close timer).
+     * Mobile `< lg` uses shadcn `<Sheet>` for a slide-over menu drawer.
+   - Docs (usePathname): https://nextjs.org/docs/app/api-reference/functions/use-pathname
+
+4) src/components/layout/Footer.jsx
+   - What: 4-column responsive footer with socials, links, categories, and newsletter.
+   - Why: Uses `whileInView` + `staggerChildren` so columns animate in as you
+     scroll down, custom monochrome SVGs (including modern X), and
+     `<AnimatePresence mode="wait">` to morph the newsletter form into a
+     "You're on the list" confirmation badge.
+
+5) src/components/layout/LayoutShell.jsx
+   - What: Client wrapper used inside `src/app/layout.js`.
+   - Why: `layout.js` is a Server Component, while `<MotionConfig reducedMotion="user">`
+     and the interactive "Navbar Preview" (Logged Out / Logged In) toggle need
+     client-side React state (`"use client"`).
+
+--------------------------------------------------------------------------------
+3. DATA LAYER & CONFIG (src/lib/, next.config.mjs, .env.example)
+--------------------------------------------------------------------------------
+1) src/lib/mongodb.js
+   - What: Cached MongoDB connection helper (`getDatabase()`).
+   - Why: Caches the connection on `globalThis` so Next.js hot-reloading doesn't
+     open new database connections on every save. Returns `null` if
+     `MONGODB_URI` is not set yet.
+
+2) src/lib/studios.js
+   - What: `getFeaturedStudios()` + `DUMMY_FEATURED_STUDIOS` (6 studio objects).
+   - Why: Queries MongoDB `.limit(6)` when `MONGODB_URI` is set, and safely
+     falls back to 6 dummy studios when `MONGODB_URI` is unset so the app works
+     right away without a database.
+
+3) next.config.mjs & .env.example
+   - What: Configured `images.remotePatterns` for `images.unsplash.com`, and
+     created `.env.example` showing `MONGODB_URI` and `MONGODB_DB`.
+   - Why: Next.js `<Image>` requires remote image domains to be allowlisted for
+     security and optimization.
+   - Docs (Next Image): https://nextjs.org/docs/app/api-reference/components/image
+
+--------------------------------------------------------------------------------
+4. HOME PAGE SECTIONS (src/components/home/ & src/app/page.js)
+--------------------------------------------------------------------------------
+1) src/components/home/HeroSlider.jsx
+   - What: 3-slide full-width Swiper.js hero banner with "Explore Studios" and
+     "Host Your Space" CTAs linking to `/studios`.
+   - Why: High-impact visual entry point with cross-fade transitions and
+     custom monochrome/amber controls.
+
+2) src/components/home/FeaturedStudios.jsx
+   - What: Slideable Swiper.js carousel + Motion hover-lift cards showing 6
+     featured studios (image, category badge, rating, location, $XX/hr, View Details).
+   - Why: Displays dynamic data from `getFeaturedStudios()` in a modern,
+     responsive carousel (1.12 cards on mobile, 2 on tablet, 3 on desktop).
+
+3) src/components/home/StudioCategories.jsx
+   - What: 5 interactive category cards (Photo Studios, Sound Stages, Podcast
+     Rooms, Music Suites, Art Workshops).
+   - Why: Each card links to `/studios?category=<slug>` so clicking a category
+     can pre-filter the studios page.
+
+4) src/components/home/HowBookingWorks.jsx
+   - What: 4-step workflow (Discover Spaces -> Select Shoot Hours -> Book
+     Instantly -> Create & Produce).
+   - Why: Explains the booking journey clearly with staggered scroll reveals.
+
+5) src/components/home/HostGuarantee.jsx
+   - What: 4 trust & assurance cards (Liability Protection, Verified Profiles,
+     Equipment Safety, 24/7 Host Support).
+   - Why: Builds confidence for both studio hosts and visiting creators.
+
+6) src/app/layout.js & src/app/page.js
+   - What: `layout.js` loads `Plus_Jakarta_Sans`, sets SEO metadata, runs the
+     pre-hydration theme script (no dark-mode flash), and wraps pages in
+     `<LayoutShell>`. `page.js` fetches studios on the server and renders all
+     5 Home sections.
+   - Docs (Server vs Client Components):
+     https://nextjs.org/docs/app/getting-started/server-and-client-components
+================================================================================
+
+--------------------------------------------------------------------------------
+5. AUTHENTICATION UI PAGES (BETTER AUTH READY)
+--------------------------------------------------------------------------------
+1) src/components/auth/AuthShell.jsx
+   - What: Shared centered card layout for `/login` and `/register`, including
+     `<BrandLogo />`, animated inline error banner (`AnimatePresence`), and
+     custom `GoogleIcon` / `GitHubIcon` SVGs.
+   - Why: Avoids duplicating card layout and error banner code across auth pages.
+
+2) src/app/login/page.js
+   - What: Login page (`/login`) with Email, Password (show/hide toggle),
+     Forgot Password UI link (disabled per assignment instructions), Login
+     button, Register link, and Google-only Social Login button.
+   - Why: Better Auth handlers (`handleLoginSubmit`, `handleGoogleLogin`) are
+     stubbed with step-by-step TODO comments showing exact `authClient.signIn`
+     calls to add when wiring up Better Auth.
+
+3) src/app/register/page.js
+   - What: Registration page (`/register`) with Name, Email, Photo URL,
+     Password (show/hide toggle + live validation checklist), Register button,
+     Login link, and Google + GitHub Social Login buttons.
+   - Why: Enforces password rules (1 uppercase, 1 lowercase, 6+ chars) before
+     submission, and includes Better Auth TODO comments for `authClient.signUp.email`
+     and `authClient.signIn.social`.
+   - Official Better Auth Docs: https://www.better-auth.com/docs
+================================================================================
