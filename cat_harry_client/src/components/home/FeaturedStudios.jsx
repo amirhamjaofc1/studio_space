@@ -1,8 +1,7 @@
 /**
  * FeaturedStudios.jsx
  * -------------------
- * Interactive, slideable carousel of 6 featured studio spaces fetched dynamically
- * via `getFeaturedStudios()` (MongoDB `.limit(6)` with dummy fallback).
+ * Interactive, slideable carousel for featured studio spaces.
  *
  * Features:
  * - Swiper.js responsive carousel (`1.15` cards peek on mobile -> `2` on tablet

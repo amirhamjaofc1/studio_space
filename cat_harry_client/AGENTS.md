@@ -30,7 +30,6 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   - `LayoutShell.jsx` — Client shell integrated in `src/app/layout.js` (includes a temporary bottom-right auth preview switcher for testing Logged Out vs. Logged In states).
 - **Home Page & Data Layer (`src/components/home/`, `src/lib/`):**
   - `swiper` (Swiper.js) powers `HeroSlider.jsx` (3 slides, fade transitions, autoplay, CTAs to `/studios`).
-  - `mongodb` driver is configured in `src/lib/mongodb.js` and `src/lib/studios.js` (`getFeaturedStudios()` uses `.limit(6)`). When `MONGODB_URI` is unset (see `.env.example`), it falls back to 6 dummy studio records.
   - `next.config.mjs` allows `images.unsplash.com` in `images.remotePatterns`.
   - Home sections in `src/components/home/`: `HeroSlider.jsx`, `FeaturedStudios.jsx`, `StudioCategories.jsx`, `HowBookingWorks.jsx`, `HostGuarantee.jsx`.
 - **Learning Log (`mylearn.txt`):** Always update `mylearn.txt` whenever new packages, components, or features are added so the developer can track what was added, where, why, and official docs links.

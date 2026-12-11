@@ -40,6 +40,7 @@ import { AuthShell, GitHubIcon, GoogleIcon } from "@/components/auth/AuthShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
+import { authClient } from "@/lib/auth-client";
 
 /**
  * Validates the password against all 3 required assignment criteria.
@@ -115,7 +116,7 @@ export default function RegisterPage() {
        *    disable `requireEmailVerification` in `src/lib/auth.js` so examiners
        *    are not blocked by email verification):
        *    ```js
-       *    const { error } = await authClient.signUp.email({
+      //  *    const { error } = await authClient.signUp.email({
        *      name,
        *      email,
        *      password,
@@ -131,6 +132,21 @@ export default function RegisterPage() {
        *    router.push("/login");
        *    ```
        */
+
+       const { error } = await authClient.signUp.email({
+            name,
+             email,
+             password,
+             image: photoUrl || undefined,
+           });
+       
+           if (error) {
+             setFormError(error.message || "Could not create account. Please try again.");
+             return;
+           }
+       
+           // Navigate to Login page after successful registration:
+          router.push("/login");
     } finally {
       setIsSubmitting(false);
     }

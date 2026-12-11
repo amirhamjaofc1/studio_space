@@ -3,9 +3,8 @@
  * -------
  * StudioSpace Home Page (Server Component).
  *
- * Fetches up to 6 featured studios dynamically from MongoDB via
- * `getFeaturedStudios()` (automatically falling back to 6 dummy studios
- * when `MONGODB_URI` is unset), and renders all 5 home page sections:
+ * Renders the home page sections. Featured studio data will be added when a
+ * new data source is configured.
  * 1. Banner / Hero Slider (`HeroSlider`)
  * 2. Featured Studios (`FeaturedStudios`)
  * 3. Browse by Studio Categories (`StudioCategories`)
@@ -18,17 +17,15 @@ import { HeroSlider } from "@/components/home/HeroSlider";
 import { HostGuarantee } from "@/components/home/HostGuarantee";
 import { HowBookingWorks } from "@/components/home/HowBookingWorks";
 import { StudioCategories } from "@/components/home/StudioCategories";
-import { getFeaturedStudios } from "@/lib/studios";
-
-export const dynamic = "force-dynamic";
-
-export default async function Home() {
-  const { studios } = await getFeaturedStudios();
+export default function Home() {
+  const featuredStudios = [];
 
   return (
     <div className="flex flex-col">
       <HeroSlider />
-      <FeaturedStudios studios={studios} />
+      {featuredStudios.length > 0 && (
+        <FeaturedStudios studios={featuredStudios} />
+      )}
       <StudioCategories />
       <HowBookingWorks />
       <HostGuarantee />

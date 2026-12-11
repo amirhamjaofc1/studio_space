@@ -1,0 +1,1 @@
+1. form er data asteche kina sure hote hobe. ( form er moddde handlesubmit er sathe - e.preventdefault().  console kore dekhno form er data ki dekha jay kina )

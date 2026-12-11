@@ -20,13 +20,7 @@ WHY it was added, and official documentation links so you can learn & explore.
      (fade transitions + autoplay) and the Featured Studios card carousel.
    - Official Docs: https://swiperjs.com/react
 
-3) MongoDB Node.js Driver ("mongodb")
-   - Where: Installed in package.json, used in src/lib/mongodb.js & studios.js
-   - Why: Connects Next.js Server Components directly to MongoDB and lets us
-     query collections with `.find().sort().limit(6).toArray()`.
-   - Official Docs: https://www.mongodb.com/docs/drivers/node/current/
-
-4) shadcn/ui Primitives (Base UI / "base-nova" style)
+3) shadcn/ui Primitives (Base UI / "base-nova" style)
    - Where: src/components/ui/ (button.jsx, dropdown-menu.jsx, avatar.jsx,
      sheet.jsx, input.jsx, separator.jsx, badge.jsx, card.jsx)
    - Why: Ready-made, accessible UI building blocks styled with Tailwind CSS.
@@ -78,23 +72,10 @@ WHY it was added, and official documentation links so you can learn & explore.
      client-side React state (`"use client"`).
 
 --------------------------------------------------------------------------------
-3. DATA LAYER & CONFIG (src/lib/, next.config.mjs, .env.example)
+3. IMAGE CONFIG (next.config.mjs)
 --------------------------------------------------------------------------------
-1) src/lib/mongodb.js
-   - What: Cached MongoDB connection helper (`getDatabase()`).
-   - Why: Caches the connection on `globalThis` so Next.js hot-reloading doesn't
-     open new database connections on every save. Returns `null` if
-     `MONGODB_URI` is not set yet.
-
-2) src/lib/studios.js
-   - What: `getFeaturedStudios()` + `DUMMY_FEATURED_STUDIOS` (6 studio objects).
-   - Why: Queries MongoDB `.limit(6)` when `MONGODB_URI` is set, and safely
-     falls back to 6 dummy studios when `MONGODB_URI` is unset so the app works
-     right away without a database.
-
-3) next.config.mjs & .env.example
-   - What: Configured `images.remotePatterns` for `images.unsplash.com`, and
-     created `.env.example` showing `MONGODB_URI` and `MONGODB_DB`.
+1) next.config.mjs
+   - What: Configured `images.remotePatterns` for `images.unsplash.com`.
    - Why: Next.js `<Image>` requires remote image domains to be allowlisted for
      security and optimization.
    - Docs (Next Image): https://nextjs.org/docs/app/api-reference/components/image
@@ -109,10 +90,10 @@ WHY it was added, and official documentation links so you can learn & explore.
      custom monochrome/amber controls.
 
 2) src/components/home/FeaturedStudios.jsx
-   - What: Slideable Swiper.js carousel + Motion hover-lift cards showing 6
-     featured studios (image, category badge, rating, location, $XX/hr, View Details).
-   - Why: Displays dynamic data from `getFeaturedStudios()` in a modern,
-     responsive carousel (1.12 cards on mobile, 2 on tablet, 3 on desktop).
+   - What: Slideable Swiper.js carousel + Motion hover-lift cards for featured
+     studios (image, category badge, rating, location, $XX/hr, View Details).
+   - Why: Provides a modern, responsive carousel (1.12 cards on mobile, 2 on
+     tablet, 3 on desktop); currently hidden until studio data is connected.
 
 3) src/components/home/StudioCategories.jsx
    - What: 5 interactive category cards (Photo Studios, Sound Stages, Podcast
@@ -133,8 +114,8 @@ WHY it was added, and official documentation links so you can learn & explore.
 6) src/app/layout.js & src/app/page.js
    - What: `layout.js` loads `Plus_Jakarta_Sans`, sets SEO metadata, runs the
      pre-hydration theme script (no dark-mode flash), and wraps pages in
-     `<LayoutShell>`. `page.js` fetches studios on the server and renders all
-     5 Home sections.
+     `<LayoutShell>`. `page.js` renders the Home sections; featured studios
+     appear when a data source is configured.
    - Docs (Server vs Client Components):
      https://nextjs.org/docs/app/getting-started/server-and-client-components
 ================================================================================
@@ -164,4 +145,48 @@ WHY it was added, and official documentation links so you can learn & explore.
      submission, and includes Better Auth TODO comments for `authClient.signUp.email`
      and `authClient.signIn.social`.
    - Official Better Auth Docs: https://www.better-auth.com/docs
+================================================================================
+
+--------------------------------------------------------------------------------
+6. ADD STUDIO PAGE (`/add-studio`)
+--------------------------------------------------------------------------------
+1) src/app/add-studio/page.js
+   - What: Route entry for the host "Add a new studio" page. It stays a Server
+     Component and exports route `metadata` (title + description).
+   - Why: Keeping the page shell on the server preserves Next.js metadata
+     support while the interactive form itself ships as a Client Component.
+   - Docs (Metadata): https://nextjs.org/docs/app/getting-started/metadata-and-og-images
+
+2) src/components/studio/AddStudioForm.jsx
+   - What: Client Component containing the whole page UI:
+     * Editorial header with amber "List Your Space" eyebrow and back link.
+     * Left column form cards: Host details, Studio basics, Pricing &
+       capacity, Location & media, and Amenities.
+     * Right column sticky "live preview" card that mirrors the listing
+       (image, category, title, location, rate, deposit, capacity, amenities).
+   - Fields:
+     * Name & Email: read-only + intentionally empty (TODO comments mark where
+       Better Auth session values should be bound).
+     * Title (required, 80 chars), Category native `<select>` (Photo Studio,
+       Film Stage, Podcast Lounge, Music Suite, Workshop), Detailed Overview
+       `<textarea>` (600 chars).
+     * Hourly Rate ($), Security Deposit ($), Max Capacity (guests).
+     * Location/Address, Image URL with live 16:9 preview and broken-link
+       placeholder handling.
+     * Amenities: 16 predefined pill checkboxes + a custom amenity input that
+       appends removable tags (Enter key or "Add" button).
+   - Current submit state: the Publish Studio button is `type="button"` with NO
+     handler on purpose. A TODO comment marks where to POST the payload and
+     redirect to `/dashboard/listings`.
+   - Notes: Uses native `<select>` to avoid adding a new dependency, reuses
+     `Card`, `Input`, `Button`, `Badge`, `Separator`, plus Motion entrance
+     animations and the project's amber accent styling.
+   - Docs (Controlled inputs):
+     https://react.dev/reference/react-dom/components/input#controlling-an-input-with-a-state-variable
+     Docs (Native select): https://developer.mozilla.org/en-US/docs/Web/HTML/Element/select
+
+3) Navbar link fix (src/components/layout/Navbar.jsx)
+   - What: `USER_MENU_LINKS` "Add New Studio" now points to `/add-studio`
+     (previously the non-existent `/studios/new`).
+   - Why: The authenticated dropdown and mobile drawer should reach the new page.
 ================================================================================
